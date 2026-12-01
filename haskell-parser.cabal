@@ -1,0 +1,43 @@
+cabal-version:      3.0
+
+name:               haskell-parser
+version:            0.1.0.0
+license:            BSD-3-Clause
+license-file:       LICENSE
+author:             Kairos
+maintainer:         kairosgoatnuisance@gmail.com
+build-type:         Simple
+extra-doc-files:    CHANGELOG.md
+
+common warnings
+    ghc-options: -Wall
+
+common shared
+    default-language: Haskell2010
+    build-depends:    base >= 4.14 && < 5
+    build-depends:    mtl
+
+library
+    import:           warnings, shared
+    exposed-modules:
+        Text.Parser.Types
+        Text.Parser.Error.Class
+        Text.Parser.Stream
+        Text.Parser.Error.SimpleError
+        Text.Parser.Combinators.Combinators
+        Text.Parser.Combinators.Char
+        Text.Parser.Util
+    hs-source-dirs:   src
+    build-depends:    mtl
+
+executable haskell-parser
+    import:           warnings, shared
+    main-is:          Main.hs
+    other-modules:
+        Day1
+        Day1old
+    hs-source-dirs:   app
+    build-depends:    base
+                    , haskell-parser
+                    , containers
+    default-language: Haskell2010
