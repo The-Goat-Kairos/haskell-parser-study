@@ -49,5 +49,3 @@ run = do
           mapM_ (\(n, count) -> putStrLn $ show n ++ " appears " ++ show count ++ " times") top
           let answer = foldr ((*) . fst) 1 top
           putStrLn $ "Answer: " ++ show answer
-
-    putStrLn "test"

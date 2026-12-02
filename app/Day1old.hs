@@ -12,9 +12,6 @@ import Control.Applicative
 
 type P a = Parser String (SimpleError String) IO a
 
-number :: P Int
-number = read <$> some digit
-
 data Move = L Int | R Int
     deriving (Show)
 

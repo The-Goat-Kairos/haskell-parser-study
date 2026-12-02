@@ -2,9 +2,9 @@
 
 module Text.Parser.Combinators.Char where
 
-import Control.Applicative           (many, (<|>))
+import Control.Applicative           (many, (<|>), Alternative (some))
 import Data.Char                     (isAlpha, isAlphaNum, isDigit, isLower,
-                                      isSpace, isUpper, isHexDigit, isOctDigit)
+                                      isSpace, isUpper, isHexDigit, isOctDigit, digitToInt)
 import Text.Parser.Error.SimpleError
 import Text.Parser.Stream
 import Text.Parser.Types
@@ -48,6 +48,12 @@ letter = satisfy isAlpha
 digit :: (Monad m, ParseError e String) => Parser String e m Char
 digit = satisfy isDigit
 
+digitInt :: (Monad m, ParseError e String) => Parser String e m Int
+digitInt = digitToInt <$> digit
+
+number :: (Monad m, Monoid e, ParseError e String) => Parser String e m Int
+number = read <$> some digit
+
 hexdigit :: (Monad m, ParseError e String) => Parser String e m Char
 hexdigit = satisfy isHexDigit
 
@@ -59,6 +65,10 @@ anyChar = satisfy (const True)
 
 oneOf :: (Monad m, ParseError e String) => [Char] -> Parser String e m Char
 oneOf cs = satisfy (`elem` cs)
+
+
+notChar :: (Monad m, ParseError e String) => Char -> Parser String e m Char
+notChar c = satisfy (/= c)
 
 noneOf :: (Monad m, ParseError e String) => [Char] -> Parser String e m Char
 noneOf cs = satisfy (`notElem` cs)

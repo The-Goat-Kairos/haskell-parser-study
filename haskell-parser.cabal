@@ -35,6 +35,7 @@ executable haskell-parser
     main-is:          Main.hs
     other-modules:
         Day1
+        Day2
         Day1old
     hs-source-dirs:   app
     build-depends:    base
