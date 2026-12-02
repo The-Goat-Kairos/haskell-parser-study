@@ -9,29 +9,25 @@ import           Text.Parser.Types             (Parser (..))
 
 import           Control.Applicative
 import           Control.Monad.Identity        (Identity)
+import           Data.Foldable                 (maximumBy)
 import qualified Data.Map                      as Map
+import           Data.Ord                      (comparing)
 import           Text.Parser.Util              (runPure)
-import Data.Foldable (maximumBy)
-import Data.Ord (comparing)
 
 type P a = Parser String (SimpleError String) Identity a
 
 data Color = R | O | Y | G | B | V deriving (Show, Eq, Enum, Bounded, Ord)
 
 parseColor :: P Color
-parseColor = do
-    colour <- notChar '\n'
-    pure $ case colour of
-             'r' -> R
-             'o' -> O
-             'y' -> Y
-             'g' -> G
-             'b' -> B
-             'v' -> V
-             _   -> error "This shouldn't happen"
+parseColor = (R <$ char 'r')
+         <|> (O <$ char 'o')
+         <|> (Y <$ char 'y')
+         <|> (G <$ char 'g')
+         <|> (B <$ char 'b')
+         <|> (V <$ char 'v')
 
 parseColours :: P [Color]
-parseColours = many parseColor
+parseColours = some parseColor
 
 distance :: Int -> Color -> Int
 distance cur target =
@@ -39,8 +35,9 @@ distance cur target =
   in if d == 0 then 6 else d
 
 allColors :: [Color]
-allColors = [R, O, Y, G, B, V]
+allColors = [minBound..maxBound]
 
+-- get the best move from a list of possible moves
 bestMove :: Int -> Map.Map Color Int -> Maybe (Color, Int, Map.Map Color Int)
 bestMove cur counts =
   case [(c, distance cur c) | c <- allColors, Map.findWithDefault 0 c counts > 0] of
@@ -52,11 +49,12 @@ bestMove cur counts =
 
 -- Compute the maximum total distance by always taking the best jump
 maxTotalSteps :: [Color] -> Int
-maxTotalSteps colors = go 0 (Map.fromListWith (+) [(c,1) | c <- colors])
+maxTotalSteps colors = go 0 (Map.fromListWith (+) [(c,1) | c <- colors]) -- collect the counts of each letter
   where
-    go _ counts | Map.null counts || all (==0) (Map.elems counts) = 0
+    go _ counts
+      | Map.null counts || all (==0) (Map.elems counts) = 0 -- if no colours then 0 steps
     go pos counts =
-      case bestMove pos counts of
+      case bestMove pos counts of -- For every color get the best move
         Nothing               -> 0
         Just (_, dist, counts') ->
           dist + go ((pos + dist) `mod` 6) counts'
