@@ -27,3 +27,13 @@ printParsed (Parser parser) = Parser $ \s -> do
       Right (value, rest) -> do
           putStrLn $ "Parsed: " ++ show value
           pure $ Right (value, rest)
+
+parseFile ::
+    Parser String (SimpleError String) Identity a
+ -> FilePath
+ -> IO (Either (SimpleError String) a)
+parseFile p path = do
+  contents <- readFile path
+  pure $ case runPure p contents of
+    Left e       -> Left e
+    Right (a, _) -> Right a
