@@ -16,7 +16,8 @@ import           Text.Parser.Util              (runPure)
 
 type P a = Parser String (SimpleError String) Identity a
 
-data Color = R | O | Y | G | B | V deriving (Show, Eq, Enum, Bounded, Ord)
+data Color = R | O | Y | G | B | V
+    deriving (Show, Eq, Enum, Bounded, Ord)
 
 parseColor :: P Color
 parseColor = (R <$ char 'r')

@@ -21,7 +21,7 @@ crateId :: P Int
 crateId = read <$> some digit
 
 parseCrateId :: P [Int]
-parseCrateId = sepBy1 crateId newLine
+parseCrateId = sepBy1 crateId endOfLine
 
 top3MostCommon :: [Int] -> [(Int, Int)]
 top3MostCommon xs =
@@ -40,9 +40,8 @@ run = do
               putStrLn "Parse error:"
               putStrLn $ printError $ getMessages err
 
-        Right (nums, remaining) -> do
+        Right (nums, _) -> do
           putStrLn $ "Parsed " ++ show (length nums) ++ " numbers"
-          putStrLn $ "Remaining: " ++ show remaining
 
           let top = top3MostCommon nums
           putStrLn "Top 3 most common numbers:"

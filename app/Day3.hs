@@ -10,6 +10,7 @@ import           Text.Parser.Stream            (eof)
 
 import           Control.Applicative
 import           Control.Monad.Identity        (Identity)
+import           Text.Parser.Combinators.Combinators (sepBy1)
 import           Text.Parser.Util              (parseFile)
 
 import           Data.Set                      (Set)
@@ -24,7 +25,7 @@ type Vec   = (Int, Int)
 
 parseGrid :: P Grid
 parseGrid = do
-  rows <- many (some (char '.' <|> char '#') <* newLine)
+  rows <- sepBy1 (some $ char '.' <|> char '#') endOfLine
   pure $ Set.fromList
     [ (r, c) | (r, row) <- zip [0..] rows
                 , (c, cell) <- zip [0..] row
@@ -53,14 +54,13 @@ countAllSquares trees = Set.size $ Set.fromList
     , b <- Set.toList trees
     , a < b
     , let v = getVec b a
-    , v /= (0, 0)
+    , v /= (0, 0) -- a /= b
     , let candidates = [rot90 v, rot90' v]
     , w <- candidates
     , let c = getPos a w
           d = getPos b w
     , c `Set.member` trees
     , d `Set.member` trees
-    , Set.size (Set.fromList [a,b,c,d]) == 4
     ]
 
 --- Part 1
