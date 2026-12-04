@@ -20,11 +20,10 @@ choice = asum
 
 lookAhead :: Monad m => Parser s e m a -> Parser s e m a
 lookAhead (Parser p) = Parser $ \s -> do
-  r <- p s
-  pure $ case r of
-
-    Left e       -> Left e
-    Right (a, _) -> Right (a, s)
+    r <- p s
+    pure $ case r of
+        Left e       -> Left e
+        Right (a, _) -> Right (a, s)
 
 try :: Parser s e m a -> Parser s e m a
 try = id

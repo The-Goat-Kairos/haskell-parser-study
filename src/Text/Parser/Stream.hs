@@ -32,17 +32,17 @@ instance Stream [a] where
 take1 :: (Stream s, Monad m, ParseError e s) => Parser s e m (Token s)
 take1 = Parser $ \s ->
     case uncons s of
-      Nothing      -> pure $ Left $ unexpectedEOF s
-      Just (t, s') -> pure $ Right (t, s')
+        Nothing      -> pure $ Left $ unexpectedEOF s
+        Just (t, s') -> pure $ Right (t, s')
 
 satisfy :: (Stream s, Monad m, ParseError e s, Show (Token s))
         => (Token s -> Bool) -> Parser s e m (Token s)
 satisfy p = Parser $ \s ->
     case uncons s of
-      Nothing -> pure $ Left $ unexpectedEOF s
-      Just (t, s')
-        | p t       -> pure $ Right (t, s')
-        | otherwise -> pure $ Left $ unexpectedToken t s
+        Nothing -> pure $ Left $ unexpectedEOF s
+        Just (t, s')
+            | p t       -> pure $ Right (t, s')
+            | otherwise -> pure $ Left $ unexpectedToken t s
 
 token :: (Stream s, Eq (Token s), Monad m, ParseError e s, Show (Token s))
       => Token s -> Parser s e m (Token s)
@@ -54,6 +54,6 @@ tokens = traverse token
 
 eof :: (Stream s, Monad m, ParseError e s) => Parser s e m ()
 eof = Parser $ \s ->
-  case uncons s of
-    Nothing -> pure $ Right ((), s)
-    Just _  -> pure $ Left $ expectedEOF s
+    case uncons s of
+        Nothing -> pure $ Right ((), s)
+        Just _  -> pure $ Left $ expectedEOF s
