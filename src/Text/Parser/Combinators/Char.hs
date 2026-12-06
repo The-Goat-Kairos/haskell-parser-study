@@ -51,7 +51,7 @@ digit = satisfy isDigit
 digitInt :: (Monad m, ParseError e String) => Parser String e m Int
 digitInt = digitToInt <$> digit
 
-number :: (Monad m, Monoid e, ParseError e String) => Parser String e m Int
+number :: (Monad m, Monoid e, ParseError e String) => Parser String e m Integer
 number = read <$> some digit
 
 hexdigit :: (Monad m, ParseError e String) => Parser String e m Char
@@ -62,6 +62,7 @@ octdigit = satisfy isOctDigit
 
 anyChar :: (Monad m, ParseError e String) => Parser String e m Char
 anyChar = satisfy (const True)
+
 
 oneOf :: (Monad m, ParseError e String) => [Char] -> Parser String e m Char
 oneOf cs = satisfy (`elem` cs)

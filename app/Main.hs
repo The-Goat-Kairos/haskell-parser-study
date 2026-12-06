@@ -2,8 +2,8 @@
 
 module Main where
 
-import qualified Day4
+import qualified Day5
 
 main :: IO ()
 main = do
-    Day4.run
+    Day5.run

@@ -12,7 +12,7 @@ import Control.Applicative
 
 type P a = Parser String (SimpleError String) IO a
 
-data Move = L Int | R Int
+data Move = L Integer | R Integer
     deriving (Show)
 
 move :: P Move
@@ -31,7 +31,7 @@ parseMove line = do
         Left  err   -> Left err
         Right (m,_) -> Right m
 
-applyMove :: Int -> Move -> (Int, Int)
+applyMove :: Integer -> Move -> (Integer, Integer)
 applyMove dial (L n) = let distanceToZero = if dial == 0 then 100 else dial
                            hits =
                                 if n < distanceToZero
@@ -45,7 +45,7 @@ applyMove dial (R n) = let distanceToZero = if dial == 0 then 100 else 100 - dia
                                 else 1 + (n - distanceToZero) `div` 100
                         in ((dial + n) `mod` 100, hits)
 
-runDial :: [Move] -> (Int, Int)
+runDial :: [Move] -> (Integer, Integer)
 runDial = go 50 0
     where
         go dial count [] = (dial, count)

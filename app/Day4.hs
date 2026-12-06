@@ -60,10 +60,10 @@ run = do
         Left e  -> putStrLn $ printError $ getMessages e
         Right barcodes -> do
             let minima = map minInstructions barcodes
-            putStrLn $ "[Part 1] " ++ show (sum minima)
+            putStrLn $ "[PART 1] " ++ show (sum minima)
 
     case result' of
         Left e  -> putStrLn $ printError $ getMessages e
         Right barcodes -> do
             let minima = map minInstructions barcodes
-            putStrLn $ "[Part 2] " ++ show (sum minima)
+            putStrLn $ "[PART 2] " ++ show (sum minima)
