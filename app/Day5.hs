@@ -37,7 +37,7 @@ parseButton = between (char '[') (char ']') $
         <|> (do a <- number
                 _ <- string "->"
                 Replace a <$> number)
-        <|> (Append <$> number) -- I DIDNT REALIZE THIS HAD TO BE LAST I SPENT SO LONG DEBUGGING AAAAAAAAAAAAAAAAAAAAAAA
+        <|> (Append <$> number)
 
 parseButtons :: P [Button]
 parseButtons = sepBy1 parseButton (some endOfLine)
