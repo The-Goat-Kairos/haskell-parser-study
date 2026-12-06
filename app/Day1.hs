@@ -12,13 +12,13 @@ import           Control.Applicative
 import           Control.Monad.Identity              (Identity)
 import           Data.List                           (sortOn)
 import           Text.Parser.Combinators.Combinators (sepBy1)
-import           Text.Parser.Util                    (runPure)
+import           Text.Parser.Util                    (runPure, runIO, printParsed)
 
-type P a = Parser String (SimpleError String) Identity a
+type P a = Parser String (SimpleError String) IO a
 
 
 crateId :: P Int
-crateId = read <$> some digit
+crateId = printParsed $ read <$> some digit
 
 parseCrateId :: P [Int]
 parseCrateId = sepBy1 crateId endOfLine
@@ -33,18 +33,21 @@ top3MostCommon xs =
 run :: IO ()
 run = do
     contents <- readFile "./app/input1"
-    let result = runPure parseCrateId contents
+    result <- runIO parseCrateId contents
 
     case result of
         Left err -> do
-              putStrLn "Parse error:"
-              putStrLn $ printError $ getMessages err
+            putStrLn "Parse error:"
+            putStrLn $ printError $ getMessages err
 
         Right (nums, _) -> do
-          putStrLn $ "Parsed " ++ show (length nums) ++ " numbers"
+            putStrLn $ "Parsed " ++ show (length nums) ++ " numbers"
 
-          let top = top3MostCommon nums
-          putStrLn "Top 3 most common numbers:"
-          mapM_ (\(n, count) -> putStrLn $ show n ++ " appears " ++ show count ++ " times") top
-          let answer = foldr ((*) . fst) 1 top
-          putStrLn $ "Answer: " ++ show answer
+            let top = top3MostCommon nums
+            putStrLn "Top 3 most common numbers:"
+            mapM_ (\(n, count) ->
+                putStrLn $ show n ++ " appears " ++ show count ++ " times"
+                ) top
+
+            let answer = foldr ((*) . fst) 1 top
+            putStrLn $ "Answer: " ++ show answer
