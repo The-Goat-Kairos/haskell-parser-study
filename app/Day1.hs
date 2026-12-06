@@ -9,16 +9,19 @@ import           Text.Parser.Error.SimpleError       (SimpleError (..),
 import           Text.Parser.Types                   (Parser (..))
 
 import           Control.Applicative
-import           Control.Monad.Identity              (Identity)
+import           Control.Monad.Trans                 (MonadIO (liftIO))
 import           Data.List                           (sortOn)
 import           Text.Parser.Combinators.Combinators (sepBy1)
-import           Text.Parser.Util                    (runPure, runIO, printParsed)
+import           Text.Parser.Util                    (runIO)
 
 type P a = Parser String (SimpleError String) IO a
 
 
 crateId :: P Int
-crateId = printParsed $ read <$> some digit
+crateId = do
+    n <- read <$> some digit
+    liftIO $ putStrLn ("Parsed: " ++ show n)
+    pure n
 
 parseCrateId :: P [Int]
 parseCrateId = sepBy1 crateId endOfLine

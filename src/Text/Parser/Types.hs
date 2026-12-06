@@ -12,6 +12,8 @@ import Control.Monad           (MonadPlus, mplus, mzero)
 import Data.Bifunctor          (first)
 import Text.Parser.Error.Class
 
+import Control.Monad.Trans     (MonadTrans (..), MonadIO (..))
+
 newtype Parser s e m a = Parser { runParser :: s -> m (Either e (a, s)) }
 
 instance (Monad m) => Functor (Parser s e m) where
@@ -66,3 +68,11 @@ instance (Monad m, Monoid e, ParseError e String) => MonadFail (Parser s e m) wh
 instance (Monad m, Monoid e) => MonadPlus (Parser s e m) where
     mzero = empty
     mplus = (<|>)
+
+instance MonadTrans (Parser s e) where
+    lift action = Parser $ \s -> do
+        a <- action
+        pure (Right (a, s))
+
+instance MonadIO m => MonadIO (Parser s e m) where
+    liftIO = lift . liftIO
