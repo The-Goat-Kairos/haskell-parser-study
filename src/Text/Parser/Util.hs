@@ -10,15 +10,6 @@ runPure p = runIdentity . runParser p
 runIO :: Parser s e IO a -> s -> IO (Either e (a, s))
 runIO = runParser
 
-printParsed :: Show a => Parser s e IO a -> Parser s e IO a
-printParsed (Parser parser) = Parser $ \s -> do
-    result <- parser s
-    case result of
-      Left err -> pure $ Left err
-      Right (value, rest) -> do
-          putStrLn $ "Parsed: " ++ show value
-          pure $ Right (value, rest)
-
 parseFile ::
     Parser String (SimpleError String) Identity a
  -> FilePath
