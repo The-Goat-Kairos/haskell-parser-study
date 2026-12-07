@@ -27,11 +27,11 @@ data Pos = Pos
     } deriving (Eq, Show)
 
 addPos :: Pos -> Pos -> Pos
-addPos (Pos x1 y1) (Pos x2 y2) = Pos (x1+x2) (y1+y2)
+addPos (Pos x1 y1) (Pos x2 y2) = Pos (x1+x2) (y1+y2) -- would be more fun as infix....
 
 midPoint :: Pos -> Pos -> Pos
 midPoint (Pos x1 y1) (Pos x2 y2) =
-    Pos ((x1+x2) `div` 2) ((y1+y2) `div` 2) -- or, more fun: turn Pos into a Num that should be fineeee
+    Pos ((x1+x2) `div` 2) ((y1+y2) `div` 2) -- would be more fun as infix....
 
 data Statement
     = At      Name Pos -- Name is at
@@ -54,10 +54,7 @@ parsePos :: P Pos
 parsePos = Pos <$> parseSigned <* char ',' <*> parseSigned
 
 parseStatement :: P Statement
-parseStatement =
-            tryAt
-        <|> tryFrom
-        <|> tryBetween
+parseStatement = tryAt <|> tryFrom <|> tryBetween
         where
             tryAt = do
                 n <- parseName
@@ -111,7 +108,12 @@ run = do
         Right statements -> do
             let known = resolveAll statements
                 shovel = Map.lookup (Name "SHOVEL") known
+                giantX = Map.lookup (Name "X") known
             case shovel of
               Nothing -> putStrLn "What"
               Just (Pos x y) ->
                   putStrLn $ "SHOVEL is at " ++ show x ++ "," ++ show y
+            case giantX of
+              Nothing -> putStrLn "What??"
+              Just (Pos x y) ->
+                  putStrLn $ "X is at " ++ show x ++ "," ++ show y
