@@ -6,7 +6,6 @@ import Text.Parser.Combinators.Char
 import Text.Parser.Error.SimpleError (SimpleError (..), printError)
 import Text.Parser.Stream
 import Text.Parser.Types             (Parser (..))
-import Text.Parser.Util              (printParsed)
 
 import Control.Applicative
 
@@ -16,7 +15,7 @@ data Move = L Integer | R Integer
     deriving (Show)
 
 move :: P Move
-move = printParsed $ do
+move = do
     direction <- char 'L' <|> char 'R'
     n         <- number
     pure $ case direction of

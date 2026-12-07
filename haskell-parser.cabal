@@ -39,6 +39,7 @@ executable haskell-parser
         Day3
         Day4
         Day5
+        Day7
         Day1old
     hs-source-dirs:   app
     build-depends:    base

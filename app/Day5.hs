@@ -6,7 +6,6 @@ import           Text.Parser.Combinators.Char
 import           Text.Parser.Combinators.Combinators (between, sepBy1)
 import           Text.Parser.Error.SimpleError       (SimpleError (..),
                                                       getMessages, printError)
-import           Text.Parser.Stream                  (satisfy)
 import           Text.Parser.Types                   (Parser (..))
 import           Text.Parser.Util                    (parseFile)
 
