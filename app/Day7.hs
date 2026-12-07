@@ -2,16 +2,19 @@
 
 module Day7 (run) where
 
-import Text.Parser.Combinators.Char
-import Text.Parser.Error.SimpleError       (SimpleError (..), getMessages,
-                                            printError)
-import Text.Parser.Types                   (Parser (..))
-import Text.Parser.Util                    (parseFile)
+import           Text.Parser.Combinators.Char
+import           Text.Parser.Combinators.Combinators (sepBy1)
+import           Text.Parser.Error.SimpleError       (SimpleError (..),
+                                                      getMessages, printError)
+import           Text.Parser.Types                   (Parser (..))
+import           Text.Parser.Util                    (parseFile)
 
-import Control.Applicative                 (Alternative (some), optional, (<|>))
-import Control.Monad.Identity              (Identity)
-import Text.Parser.Combinators.Combinators (sepBy1)
-import Text.Parser.Stream                  (eof)
+import           Control.Applicative                 (Alternative (some),
+                                                      optional, (<|>))
+import           Control.Monad.Identity              (Identity)
+import           Data.List                           (foldl')
+import           Data.Map                            (Map)
+import qualified Data.Map                            as Map
 
 type P a = Parser String (SimpleError String) Identity a
 
@@ -19,8 +22,8 @@ newtype Name = Name String
     deriving (Eq, Show, Ord)
 
 data Pos = Pos
-    { px :: Integer
-    , py :: Integer
+    { px :: !Integer
+    , py :: !Integer
     } deriving (Eq, Show)
 
 addPos :: Pos -> Pos -> Pos
@@ -78,11 +81,37 @@ parseStatement =
 parseInput :: P [Statement]
 parseInput = sepBy1 parseStatement endOfLine
 
+
+tryResolve :: Map Name Pos -> Statement -> Map Name Pos
+tryResolve _ (At n p) = Map.singleton n p
+tryResolve known (From n dx dy other) =
+    case Map.lookup other known of
+      Just base -> Map.singleton n (addPos base (Pos dx dy))
+      Nothing   -> mempty
+tryResolve known (Between n a b) =
+    case (Map.lookup a known, Map.lookup b known) of
+      (Just pa, Just pb) -> Map.singleton n (midPoint pa pb)
+      _                  -> mempty
+
+improve :: [Statement] -> Map Name Pos -> Map Name Pos
+improve stmts known =
+    known <> foldMap (tryResolve known) stmts
+
+resolveAll :: [Statement] -> Map Name Pos
+resolveAll stmts =
+    foldl' (\known _ -> improve stmts known) Map.empty [1 .. length stmts]
+
+
 run :: IO ()
 run = do
     result <- parseFile parseInput "./app/input7"
 
     case result of
         Left e  -> putStrLn $ printError $ getMessages e
-        Right output -> do
-            print output
+        Right statements -> do
+            let known = resolveAll statements
+                shovel = Map.lookup (Name "SHOVEL") known
+            case shovel of
+              Nothing -> putStrLn "What"
+              Just (Pos x y) ->
+                  putStrLn $ "SHOVEL is at " ++ show x ++ "," ++ show y
