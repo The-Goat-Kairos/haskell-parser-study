@@ -1,3 +1,7 @@
 cabal.project.local
 dist-newstyle
 dist-newstyle/*
+app/day7/.venv*
+.venv
+app/day7/.venv
+*.venv*
