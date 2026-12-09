@@ -41,10 +41,12 @@ executable haskell-parser
         Day5
         Day7
         Day8
+        Day9
         Json
         Day1old
     hs-source-dirs:   app
     build-depends:    base
                     , haskell-parser
                     , containers
+                    , linear
     default-language: Haskell2010

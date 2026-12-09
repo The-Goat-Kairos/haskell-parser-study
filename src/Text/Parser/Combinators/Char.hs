@@ -15,8 +15,8 @@ char = token
 string :: (Monad m, ParseError e String) => String -> Parser String e m String
 string = tokens
 
-space :: (Monad m, ParseError e String) => Parser String e m Char
-space = satisfy isSpace
+space :: (Monad m, ParseError e String, Monoid e) => Parser String e m Char
+space = satisfy isSpace <|> char '\t'
 
 spaces :: (Monad m, Monoid e, ParseError e String) => Parser String e m String
 spaces = many space
@@ -54,11 +54,11 @@ digitInt = digitToInt <$> digit
 number :: (Monad m, Monoid e, ParseError e String) => Parser String e m Integer
 number = read <$> some digit
 
-hexdigit :: (Monad m, ParseError e String) => Parser String e m Char
-hexdigit = satisfy isHexDigit
+hexDigit :: (Monad m, ParseError e String) => Parser String e m Char
+hexDigit = satisfy isHexDigit
 
-octdigit :: (Monad m, ParseError e String) => Parser String e m Char
-octdigit = satisfy isOctDigit
+octDigit :: (Monad m, ParseError e String) => Parser String e m Char
+octDigit = satisfy isOctDigit
 
 anyChar :: (Monad m, ParseError e String) => Parser String e m Char
 anyChar = satisfy (const True)
