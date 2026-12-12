@@ -42,6 +42,7 @@ executable haskell-parser
         Day7
         Day8
         Day9
+        Day10
         Json
         Day1old
     hs-source-dirs:   app
